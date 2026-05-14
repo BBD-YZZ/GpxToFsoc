@@ -1,0 +1,88 @@
+# GPX Server Configuration - TOML Format
+
+[general]
+log_level = "info"
+log_format = "text"
+log_output = "console"
+log_file = "./logs/server.log"
+
+[server]
+control_bind_addr = "0.0.0.0:48086"
+data_bind_addr = "0.0.0.0:48087"
+metrics_bind_addr = "0.0.0.0:48088"
+
+[metrics_auth]
+username = "admin"
+password = "admin"
+
+[yamux]
+keepalive_interval = 10000000000
+connection_write_timeout = 10000000000
+stream_close_timeout = 5000000000
+
+auth_token = "xyyhtl"
+heartbeat_ttl = 45000000000
+
+[rate_limit]
+requests_per_second = 100
+burst = 200
+
+[tls]
+enabled = false
+cert_file = "./certs/server.crt"
+key_file = "./certs/server.key"
+min_version = "TLS1.2"
+
+[alert]
+enabled = true
+
+[alert.email]
+enabled = false
+smtp_host = "smtp.example.com"
+smtp_port = 587
+username = "alerts@example.com"
+password = "your-smtp-password"
+from = "alerts@example.com"
+to = ["admin@example.com", "ops@example.com"]
+
+[alert.dingtalk]
+enabled = false
+webhook_url = "https://oapi.dingtalk.com/robot/send?access_token=YOUR_TOKEN"
+
+[alert.webhook]
+enabled = false
+url = "https://api.example.com/webhook/alerts"
+headers = { Authorization = "Bearer your-token", Content-Type = "application/json" }
+
+[[alert.rules]]
+id = "rule-1"
+name = "High Connection Count"
+description = "Alert when connection count exceeds threshold"
+metric = "connections_total"
+operator = ">"
+threshold = 1000
+duration = 30000
+enabled = true
+severity = "warning"
+
+[[alert.rules]]
+id = "rule-2"
+name = "High Error Rate"
+description = "Alert when error rate exceeds threshold"
+metric = "error_rate"
+operator = ">"
+threshold = 0.1
+duration = 60000
+enabled = true
+severity = "critical"
+
+[[alert.rules]]
+id = "rule-3"
+name = "Low Success Rate"
+description = "Alert when success rate below threshold"
+metric = "success_rate"
+operator = "<"
+threshold = 0.9
+duration = 60000
+enabled = true
+severity = "warning"

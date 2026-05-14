@@ -1,0 +1,103 @@
+# GPX Server Configuration
+# 服务端完整配置示例
+
+# 基础配置
+log_level: info                              # 日志级别: debug, info, warn, error
+log_format: text                             # 日志格式: text, json
+log_output: console                          # 日志输出: console, file
+log_file: ./logs/server.log                  # 日志文件路径（当log_output为file时）
+
+# 服务端监听地址
+control_bind_addr: "0.0.0.0:48086"          # 控制连接监听地址
+data_bind_addr: "0.0.0.0:48087"             # 数据连接监听地址
+metrics_bind_addr: "0.0.0.0:48088"          # 监控指标监听地址
+
+# 监控认证配置
+metrics_auth:
+  username: admin                            # 监控页面用户名
+  password: admin                            # 监控页面密码
+
+# Yamux 连接池配置
+yamux:
+  keepalive_interval: 10000000000            # 心跳间隔（纳秒）
+  connection_write_timeout: 10000000000      # 连接写入超时（纳秒）
+  stream_close_timeout: 5000000000           # 流关闭超时（纳秒）
+
+# 认证令牌（客户端连接时需要匹配）
+auth_token: xyyhtl
+
+# 心跳超时时间（纳秒）- 客户端超过此时间未发送心跳将被判定为离线
+heartbeat_ttl: 45000000000
+
+# 速率限制配置
+rate_limit:
+  requests_per_second: 100                   # 每秒允许的请求数
+  burst: 200                                 # 最大突发请求数
+
+# TLS 配置（可选，启用后加密通信）
+tls:
+  enabled: false                             # 是否启用TLS
+  cert_file: ./certs/server.crt              # TLS证书文件路径
+  key_file: ./certs/server.key               # TLS私钥文件路径
+  min_version: TLS1.2                        # 最小TLS版本
+
+# 告警配置
+alert:
+  enabled: true                              # 是否启用告警系统
+
+  # 邮件通知器配置
+  email:
+    enabled: false                          # 是否启用邮件通知
+    smtp_host: smtp.example.com             # SMTP服务器地址
+    smtp_port: 587                          # SMTP服务器端口
+    username: alerts@example.com            # SMTP用户名
+    password: your-smtp-password            # SMTP密码
+    from: alerts@example.com                # 发件人邮箱
+    to:                                     # 收件人邮箱列表
+      - admin@example.com
+      - ops@example.com
+
+  # 钉钉通知器配置
+  dingtalk:
+    enabled: false                          # 是否启用钉钉通知
+    webhook_url: https://oapi.dingtalk.com/robot/send?access_token=YOUR_TOKEN
+
+  # Webhook通知器配置
+  webhook:
+    enabled: false                          # 是否启用Webhook通知
+    url: https://api.example.com/webhook/alerts
+    headers:                                # 自定义请求头
+      Authorization: Bearer your-token
+      Content-Type: application/json
+
+  # 告警规则列表
+  rules:
+    - id: rule-1
+      name: High Connection Count            # 告警规则名称
+      description: Alert when connection count exceeds threshold
+      metric: connections_total              # 监控指标名
+      operator: ">"                          # 操作符: >, <, >=, <=, ==, !=
+      threshold: 1000                        # 阈值
+      duration: 30000                        # 持续时间（毫秒）- 30秒内不重复告警
+      enabled: true                         # 是否启用
+      severity: warning                      # 告警级别: critical, warning, info
+
+    - id: rule-2
+      name: High Error Rate                 # 告警规则名称
+      description: Alert when error rate exceeds threshold
+      metric: error_rate                    # 监控指标名
+      operator: ">"                          # 操作符
+      threshold: 0.1                        # 阈值 10%
+      duration: 60000                        # 持续时间（毫秒）- 60秒内不重复告警
+      enabled: true                         # 是否启用
+      severity: critical                     # 告警级别
+
+    - id: rule-3
+      name: Low Success Rate                # 告警规则名称
+      description: Alert when success rate below threshold
+      metric: success_rate                  # 监控指标名
+      operator: "<"                          # 操作符
+      threshold: 0.9                        # 阈值 90%
+      duration: 60000                        # 持续时间（毫秒）
+      enabled: true                         # 是否启用
+      severity: warning                      # 告警级别

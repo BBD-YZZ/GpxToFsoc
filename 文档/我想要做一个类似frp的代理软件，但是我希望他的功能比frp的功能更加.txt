@@ -1,0 +1,128 @@
+我想要做一个类似frp的代理软件，但是我希望他的功能比frp的功能更加强大，而且具有规避杀软检测的能力（混淆和隐藏流量特征，最好每次启动程序流量特征都不一样，也就是动态的）
+
+- 允许将位于NAT或防火墙后的本地服务器暴露在互联网上，它支持 TCP 和 UDP ，以及 HTTP 和 HTTPS 协议 ，XTCP和STCP协议
+- 提供P2P连接模式
+- 支持socks5代理，不同于TCP端口转发
+- 支持http代理，不同于TCP端口转发
+- 支持tcp端口转发
+- 要有规避杀软检测的能力，隐藏和混淆流量特征（最好是每次启动项目的流量特征是不一样的）
+- 一个高度可扩展的系统和平台
+- 配置管理、权限验证和API管理等模块的设计
+- 仪表盘查看状态和代理的统计信息（纯内嵌 HTML+JS，不要外前端构建）。
+- 存储不要数据库，因为这个项目不涉及到数据库部分
+- 只用服务端-客户端的部署方式，适用不同平台（windows,linux,mac等），客户端和服务端配置文件支持yaml和ini和json，toml等格式。
+- 要有日志记录所有过程
+- 客户端自定义DNS解析策略功能
+-  实现Ctrl+C中断信号的捕获处理机制, 确保服务器在接收到中断信号后能立即关闭网络监听器并优雅断开所有客户端连接, 确保客户端在接收到中断信号后能立即停止所有循环任务并断开与服务器的连接
+
+
+
+- **服务端**：部署于公网服务器，监听指定端口并等待外部访问请求 （server.exe -c server.json）
+- **客户端**：部署于内网环境，主动与服务端建立连接并转发本地服务流量 （client.exe -c client.json）
+- **优雅退出机制**： 实现Ctrl+C中断信号的捕获处理机制, 确保服务器在接收到中断信号后能立即关闭网络监听器并优雅断开所有客户端连接, 确保客户端在接收到中断信号后能立即停止所有循环任务并断开与服务器的连接
+
+客户端 主动向 服务端 发起一条持久的长连接（支持 TLS 加密）
+服务端 在公网上监听指定端口，等待外部访问
+
+配置示例文档(一定要注意客户端socks5和http与tcp转发的配置的不同项)：
+服务端：
+{
+  "log_level": "info",
+  "control_bind_addr": ":48086",
+  "data_bind_addr": ":48087",
+  "metrics_bind_addr": ":48088",
+  "metrics_auth": {
+    "username": "admin",
+    "password": "admin"
+  },
+  "yamux": {
+    "keepalive_interval": 10000000000,
+    "connection_write_timeout": 10000000000,
+    "stream_close_timeout": 5000000000
+  },
+  "auth_token": "xyyhtl",
+  "heartbeat_ttl": 45000000000
+}
+
+客户端：
+{
+  "log_level": "info",
+  "server_control_addr": "115.190.148.146:48086",
+  "server_data_addr": "115.190.148.146:48087",
+  "yamux": {
+    "keepalive_interval": 10000000000,
+    "connection_write_timeout": 10000000000,
+    "stream_close_timeout": 5000000000
+  },
+  "auth_token": "xyyhtl",
+  "client_id": "node-a",
+  "heartbeat_interval": 15000000000,
+  "reconnect_min": 1000000000,
+  "reconnect_max": 30000000000,
+  "dial": {
+    "timeout": 8000000000,
+    "keep_alive": 30000000000,
+    "fallback_delay": 300000000,
+    "failure_threshold": 5,
+    "cool_down": 30000000000,
+    "dns_strategy": "system",
+    "dns_servers": ["1.1.1.1:53", "8.8.8.8:53"],
+    "dns_timeout": 2000000000
+  },
+  "proxies": [
+    {
+      "name": "web",
+      "type": "tcp",
+      "remote_addr": ":48089",
+      "local_addr": "127.0.0.1:8080",
+      "allow_cidrs": [
+        "0.0.0.0/0"
+      ],
+      "idle_timeout": 60000000000
+    },
+ {
+      "name": "ssh",
+      "type": "tcp",
+      "remote_addr": ":48092",
+      "local_addr": "127.0.0.1:22",
+      "allow_cidrs": [
+        "0.0.0.0/0"
+      ],
+      "idle_timeout": 60000000000
+    },
+    {
+      "name": "socks",
+      "type": "socks5",
+      "remote_addr": ":48090",
+      "auth": {
+        "username": "admin123",
+        "password": "admin123"
+      },
+      "allow_cidrs": [
+        "0.0.0.0/0"
+      ],
+      "idle_timeout": 60000000000
+    },
+{
+      "name": "http",
+      "type": "http",
+      "remote_addr": ":48091",
+      "auth": {
+        "username": "admin123",
+        "password": "admin123"
+      },
+      "allow_cidrs": [
+        "0.0.0.0/0"
+      ],
+      "idle_timeout": 60000000000
+    }
+
+    
+  ]
+}
+
+一定要分析上面的客户端和服务端配置文件的示例，帮我规划一下需求文档保存起来
+
+
+
+

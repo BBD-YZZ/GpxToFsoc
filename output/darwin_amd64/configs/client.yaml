@@ -1,0 +1,139 @@
+# GPX Client Configuration
+# 客户端完整配置示例
+
+# 基础配置
+log_level: info                              # 日志级别: debug, info, warn, error
+log_format: text                             # 日志格式: text, json
+log_output: console                          # 日志输出: console, file
+log_file: ./logs/client.log                  # 日志文件路径（当log_output为file时）
+
+# 服务端地址
+server_control_addr: "115.190.148.146:48086" # 服务端控制连接地址
+server_data_addr: "115.190.148.146:48087"    # 服务端数据连接地址
+
+# Yamux 连接池配置
+yamux:
+  keepalive_interval: 10000000000            # 心跳间隔（纳秒）
+  connection_write_timeout: 10000000000      # 连接写入超时（纳秒）
+  stream_close_timeout: 5000000000           # 流关闭超时（纳秒）
+
+# 认证令牌（必须与服务端一致）
+auth_token: xyyhtl
+
+# 客户端标识（唯一标识此客户端）
+client_id: node-a
+
+# 心跳间隔（纳秒）
+heartbeat_interval: 15000000000
+
+# 重连配置
+reconnect_min: 1000000000                    # 最小重连间隔（纳秒）
+reconnect_max: 30000000000                   # 最大重连间隔（纳秒）
+
+# 速率限制配置
+rate_limit:
+  requests_per_second: 100                   # 每秒允许的请求数
+  burst: 200                                 # 最大突发请求数
+
+# 拨号配置
+dial:
+  timeout: 8000000000                        # 拨号超时（纳秒）
+  keep_alive: 30000000000                    # TCP KeepAlive间隔（纳秒）
+  fallback_delay: 300000000                  # 回退延迟（纳秒）
+  failure_threshold: 5                       # 失败阈值
+  cool_down: 30000000000                     # 冷却时间（纳秒）
+  dns_strategy: system                       # DNS策略: system, custom
+  dns_servers:                               # 自定义DNS服务器（当dns_strategy为custom时）
+    - "1.1.1.1:53"
+    - "8.8.8.8:53"
+  dns_timeout: 2000000000                    # DNS查询超时（纳秒）
+
+# TLS 配置（可选）
+tls:
+  enabled: false                             # 是否启用TLS
+  cert_file: ./certs/client.crt              # 客户端证书
+  key_file: ./certs/client.key               # 客户端私钥
+  ca_file: ./certs/ca.crt                    # CA证书
+  skip_verify: false                         # 是否跳过证书验证
+
+# P2P 配置（可选，启用后支持P2P直连）
+p2p:
+  listen_addr: ""                            # P2P监听地址（空表示自动选择端口）
+  stun_servers:                              # STUN服务器列表
+    - "stun.l.google.com:19302"
+    - "stun.cloudflare.com:3478"
+    - "stun.freeswitch.org:3478"
+  enable_nat: true                           # 是否启用NAT穿透
+  connect_timeout: 30000000000               # P2P连接超时（纳秒）
+  heartbeat_interval: 30000000000            # P2P心跳间隔（纳秒）
+  max_reconnect_attempts: 5                  # 最大重连尝试次数
+  reconnect_interval: 5000000000             # 重连间隔（纳秒）
+  enable_tls: false                          # P2P连接是否启用TLS
+  cert_file: ./certs/p2p.crt                 # P2P TLS证书
+  key_file: ./certs/p2p.key                  # P2P TLS私钥
+
+# 代理配置列表
+proxies:
+  # ==================== TCP端口转发示例 ====================
+  - name: web                                # 代理名称（唯一）
+    type: tcp                                # 代理类型: tcp, udp, socks5, http
+    remote_addr: "0.0.0.0:48089"             # 服务端监听地址（外部访问）
+    local_addr: "127.0.0.1:8080"             # 本地目标地址
+    idle_timeout: 60000000000                # 空闲连接超时（纳秒）
+    allow_cidrs:                             # 允许访问的IP范围
+      - "0.0.0.0/0"                          # 允许所有IP
+
+  - name: ssh                                # SSH代理
+    type: tcp
+    remote_addr: "0.0.0.0:48092"
+    local_addr: "127.0.0.1:22"
+    idle_timeout: 60000000000
+    allow_cidrs:
+      - "0.0.0.0/0"
+
+  - name: rdp                                # RDP远程桌面代理
+    type: tcp
+    remote_addr: "0.0.0.0:48093"
+    local_addr: "127.0.0.1:3389"
+    idle_timeout: 300000000000               # RDP连接通常保持较长时间
+    allow_cidrs:
+      - "192.168.1.0/24"                     # 只允许内网访问
+
+  # ==================== UDP端口转发示例 ====================
+  - name: udp-dns                            # UDP DNS代理
+    type: udp
+    remote_addr: "0.0.0.0:48094"
+    local_addr: "127.0.0.1:53"
+    idle_timeout: 30000000000                # UDP连接超时
+    allow_cidrs:
+      - "0.0.0.0/0"
+
+  - name: udp-ntp                            # UDP NTP代理
+    type: udp
+    remote_addr: "0.0.0.0:48095"
+    local_addr: "127.0.0.1:123"
+    idle_timeout: 10000000000
+    allow_cidrs:
+      - "0.0.0.0/0"
+
+  # ==================== SOCKS5代理示例 ====================
+  - name: socks5                             # SOCKS5代理
+    type: socks5
+    remote_addr: "0.0.0.0:48090"             # SOCKS5服务端口
+    auth:                                    # SOCKS5认证（可选）
+      username: admin123
+      password: admin123
+    allow_cidrs:                             # 允许的客户端IP
+      - "0.0.0.0/0"
+    idle_timeout: 60000000000
+
+  # ==================== HTTP代理示例 ====================
+  - name: http                               # HTTP代理
+    type: http
+    remote_addr: "0.0.0.0:48091"             # HTTP代理服务端口
+    auth:                                    # HTTP代理认证（可选）
+      username: admin123
+      password: admin123
+    allow_cidrs:                             # 允许的客户端IP
+      - "0.0.0.0/0"
+    idle_timeout: 60000000000

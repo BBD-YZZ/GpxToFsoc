@@ -1,0 +1,48 @@
+log_level: debug
+
+# 服务端地址
+server_control_addr: "127.0.0.1:48086"
+server_data_addr: "127.0.0.1:48087"
+
+# Yamux 连接池配置
+yamux:
+  keepalive_interval: 10000000000
+  connection_write_timeout: 10000000000
+  stream_close_timeout: 5000000000
+
+# 认证令牌
+auth_token: test_token
+
+# 客户端标识
+client_id: client-2
+
+# 心跳间隔（纳秒）
+heartbeat_interval: 15000000000
+
+# 重连配置
+reconnect_min: 1000000000
+reconnect_max: 30000000000
+
+# 拨号配置
+dial:
+  timeout: 8000000000
+  keep_alive: 30000000000
+  fallback_delay: 300000000
+  failure_threshold: 5
+  cool_down: 30000000000
+  dns_strategy: system
+  dns_servers:
+    - "1.1.1.1:53"
+    - "8.8.8.8:53"
+  dns_timeout: 2000000000
+
+# 代理配置（用于测试 P2P 代理转发）
+proxies:
+  # TCP 代理 - 测试 P2P 连接
+  - name: tcp_test
+    type: tcp
+    local_addr: "127.0.0.1:18082"
+    remote_addr: "127.0.0.1:18080"
+    allow_cidrs:
+      - "0.0.0.0/0"
+    idle_timeout: 60000000000

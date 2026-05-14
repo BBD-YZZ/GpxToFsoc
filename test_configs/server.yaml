@@ -1,0 +1,23 @@
+log_level: debug
+
+# 服务端监听地址
+control_bind_addr: "0.0.0.0:48086"
+data_bind_addr: "0.0.0.0:48087"
+metrics_bind_addr: "0.0.0.0:48088"
+
+# 监控认证配置
+metrics_auth:
+  username: admin
+  password: admin
+
+# Yamux 连接池配置
+yamux:
+  keepalive_interval: 10000000000
+  connection_write_timeout: 10000000000
+  stream_close_timeout: 5000000000
+
+# 认证令牌
+auth_token: test_token
+
+# 心跳超时时间（纳秒）
+heartbeat_ttl: 45000000000
